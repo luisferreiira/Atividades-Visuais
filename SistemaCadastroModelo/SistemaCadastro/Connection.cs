@@ -11,11 +11,11 @@ namespace SistemaCadastro
     class Connection
     {
         // String de conexão - ALTERE DE ACORDO COM SEU BANCO E SERVIDOR
-        public const string SERVER = "localhost";
-        public const int PORT = 3307;
-        public const string DATABASE = "bandas";
-        public const string USER = "root";
-        public const string PASSWORD = "1234";
+        public const string SERVER = "mysql-projetoluis.alwaysdata.net";
+        public const int PORT = 3306;
+        public const string DATABASE = "projetoluis_bandas";
+        public const string USER = "projetoluis_root";
+        public const string PASSWORD = "root1234.";
 
         MySqlConnection conexao = new MySqlConnection(
             $"server={SERVER};" +
@@ -165,6 +165,51 @@ namespace SistemaCadastro
             }
 
         }// fim do insereGenero
+
+        public bool alteraGenero(int idGenero, string nomeGenero)
+        {
+            MySqlCommand cmd = new MySqlCommand("sp_alteraGenero", conexao);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("id", idGenero);
+            cmd.Parameters.AddWithValue("nome", nomeGenero);
+            try
+            {
+                conexao.Open();
+                cmd.ExecuteNonQuery();
+                return true;
+            }
+            catch (MySqlException erro)
+            {
+                mensagem = erro.Message;
+                return false;
+            }
+            finally
+            {
+                conexao.Close();
+            }
+        }
+
+        public bool deletaGenero(int idGenero)
+        {
+            MySqlCommand cmd = new MySqlCommand("sp_removeGenero", conexao);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("id", idGenero);
+            try
+            {
+                conexao.Open();
+                cmd.ExecuteNonQuery();
+                return true;
+            }
+            catch (MySqlException erro)
+            {
+                mensagem = erro.Message;
+                return false;
+            }
+            finally
+            {
+                conexao.Close();
+            }
+        }
 
         public bool verificaLogin(string user, string pass)
         {

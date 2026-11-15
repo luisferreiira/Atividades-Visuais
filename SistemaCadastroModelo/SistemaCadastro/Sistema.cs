@@ -61,7 +61,7 @@ namespace SistemaCadastro
             cbGenero.DisplayMember = "genero"; // o que mostra no form
             cbGenero.ValueMember = "idgenero"; // o que vale na inserção
 
-            cbAlteraGenero.DataSource = tabelaDados;
+            cbAlteraGenero.DataSource = tabelaDados == null ? null : tabelaDados.Copy();
             cbAlteraGenero.DisplayMember = "genero"; // o que mostra no form
             cbAlteraGenero.ValueMember = "idgenero"; // o que vale na inserção
         }
@@ -127,29 +127,48 @@ namespace SistemaCadastro
             novaBanda.Nome = txtAlteraNome.Text;
             novaBanda.Integrantes = Convert.ToInt32(txtAlteraIntegrantes.Text);
             novaBanda.Ranking = Convert.ToInt32(txtAlteraRanking.Text);
-            novaBanda.Genero = Convert.ToInt32(cbAlteraGenero.SelectedValue.ToString());
+            if (cbAlteraGenero.SelectedValue == null)
+            {
+                MessageBox.Show("Selecione o gênero da banda.");
+                return;
+            }
+            novaBanda.Genero = Convert.ToInt32(cbAlteraGenero.SelectedValue);
             bool retorno = conexao.alteraBanda(novaBanda, idAlterar);
             if (retorno == false)
+            {
                 MessageBox.Show(conexao.mensagem);
-            else
-                MessageBox.Show("Alteração realizada com sucesso!");
+                return;
+            }
 
+            MessageBox.Show("Alteração realizada com sucesso!");
+            limparCamposAlteracao();
+            txtBusca.Clear();
             listarGridBandas();
-
-
+            btnBusca_Click(sender, e);
         }
 
         private void bntAddGenero_Click(object sender, EventArgs e)
         {
-            FormAddGenero formGenero = new FormAddGenero();
-            this.Hide();
-            formGenero.ShowDialog();
-            this.Close();
+            using (FormAddGenero formGenero = new FormAddGenero())
+            {
+                formGenero.ShowDialog(this);
+            }
+            listarCBGeneros();
+            listarGridBandas();
+        }
+
+        void limparCamposAlteracao()
+        {
+            txtAlteraNome.Clear();
+            txtAlteraIntegrantes.Clear();
+            txtAlteraRanking.Clear();
+            cbAlteraGenero.SelectedIndex = -1;
+            idAlterar = 0;
         }
 
         void limparCampos() {
             txtnome.Clear();
-            cbGenero.Text = "";
+            cbGenero.SelectedIndex = -1;
             txtintegrantes.Clear();
             txtranking.Clear();
             txtnome.Focus();
@@ -161,9 +180,20 @@ namespace SistemaCadastro
             novaBanda.Nome = txtnome.Text;
             novaBanda.Integrantes = Convert.ToInt32(txtintegrantes.Text);
             novaBanda.Ranking = Convert.ToInt32(txtranking.Text);
-            novaBanda.Genero = Convert.ToInt32(cbGenero.SelectedValue.ToString());
+            if (cbGenero.SelectedValue == null)
+            {
+                MessageBox.Show("Selecione o gênero da banda.");
+                return;
+            }
+            novaBanda.Genero = Convert.ToInt32(cbGenero.SelectedValue);
             bool retorno = conexao.insereBanda(novaBanda);
-            if (!retorno) { MessageBox.Show(conexao.mensagem); }
+            if (!retorno)
+            {
+                MessageBox.Show(conexao.mensagem);
+                return;
+            }
+
+            MessageBox.Show("Banda cadastrada com sucesso!");
 
             limparCampos();
             listarGridBandas();
