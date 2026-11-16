@@ -1,23 +1,15 @@
 # Sistema de Cadastro de Bandas
 
-Aplicação desktop acadêmica em C# Windows Forms para gerenciar bandas e gêneros musicais, com persistência em MySQL. Este projeto faz parte do repositório **Atividades-Visuais**.
+Aplicação acadêmica em C# Windows Forms para cadastrar, buscar, alterar e excluir bandas e gêneros musicais. A versão da Semana 14 usa um banco MariaDB hospedado no Alwaysdata.
 
-## Funcionalidades implementadas no código
+## Executar o projeto
 
-- **Login:** tela inicial com usuário e senha; a senha é convertida em hash SHA-256 antes da consulta ao banco.
-- **Cadastro de bandas:** informa nome, quantidade de integrantes, ranking e gênero musical.
-- **Listagem:** exibe as bandas e seus gêneros em uma tabela, ocultando o identificador interno.
-- **Busca por nome:** filtra a lista enquanto o usuário digita, procurando nomes que começam com o texto informado.
-- **Alteração:** carrega os dados da banda selecionada e permite atualizar nome, integrantes, ranking e gênero.
-- **Exclusão:** solicita confirmação antes de remover a banda selecionada e atualiza a listagem.
-- **Cadastro de gêneros:** formulário próprio para adicionar gêneros musicais.
-- **Navegação:** telas de login e cadastro de gêneros, além de abas para cadastro, busca e alteração de bandas.
+1. Clone o repositório e abra `SistemaCadastroModelo/SistemaCadastro.sln` no Visual Studio com a carga de trabalho **Desenvolvimento para desktop com .NET**.
+2. Restaure os pacotes NuGet e compile. O projeto usa .NET Framework 4.7.2 e MySql.Data 26.10.0.
+3. Pressione **F5**. A conexão remota já está configurada em [`Connection.cs:14`](https://github.com/luisferreiira/Atividades-Visuais/blob/c237acab6115596c207cbf8a69265c7c2e1d79c3/SistemaCadastroModelo/SistemaCadastro/Connection.cs#L14).
+4. Entre no formulário de login com **usuário `root` e senha `1234`**.
 
-As operações dependem das tabelas e stored procedures disponíveis no MySQL. O script SQL fornecido inclui as três tabelas e as sete procedures utilizadas pela aplicação.
-
-## Baixar somente este projeto
-
-Com o Git instalado, execute os comandos abaixo no terminal:
+Para baixar somente este projeto pelo Git:
 
 ```powershell
 git clone --filter=blob:none --sparse https://github.com/luisferreiira/Atividades-Visuais.git
@@ -26,119 +18,60 @@ git sparse-checkout set SistemaCadastroModelo
 cd SistemaCadastroModelo
 ```
 
-O **sparse checkout** deixa disponíveis a pasta `SistemaCadastroModelo` e os arquivos da raiz do repositório. O filtro `--filter=blob:none` evita baixar antecipadamente o conteúdo dos arquivos dos demais projetos. O vínculo e os metadados do Git continuam sendo do repositório `Atividades-Visuais`.
+### Banco online para demonstração
 
-Para receber atualizações depois, execute dentro da pasta clonada:
+A Semana 14 pediu a hospedagem do banco em nuvem e indicou o Aiven. Desde 6 de novembro de 2026, o Aiven deixou de aceitar novas instâncias MySQL no plano gratuito. A hospedagem foi feita no plano gratuito do Alwaysdata, com MariaDB. A conexão com o banco remoto foi testada no projeto. [Comunicado do Aiven](https://aiven.io/changelog/507f8b1b-dd8f-4841-ac4a-940ac492b688) · [MariaDB no Alwaysdata](https://help.alwaysdata.com/en/docs/web-hosting/databases/mariadb/)
 
-```powershell
-git pull origin main
-```
-
-Se preferir baixar todos os projetos, use o clone convencional:
-
-```powershell
-git clone https://github.com/luisferreiira/Atividades-Visuais.git
-cd Atividades-Visuais/SistemaCadastroModelo
-```
-
-## Tecnologias e requisitos
-
-- Windows para executar a aplicação Windows Forms.
-- Visual Studio com a carga de trabalho **Desenvolvimento para desktop com .NET**.
-- .NET Framework **4.7.2**, versão definida no projeto, e seu Developer Pack para compilação.
-- MySQL 8.0 ou compatível com a collation `utf8mb4_0900_ai_ci` usada no script.
-- MySQL Workbench ou outro cliente para configurar o banco.
-- ADO.NET e pacote NuGet **MySql.Data 8.1.0**; restaure também as dependências de `packages.config`.
-
-## Configuração e execução
-
-### 1. Preparar o banco de dados
-
-No MySQL Workbench ou HeidiSQL, abra e execute **`sql_sistema_cadastro_bandas.sql`**. O arquivo cria e seleciona o banco `bandas`, cria as tabelas e procedures e insere os dados de demonstração.
-
-Use preferencialmente uma instalação nova do banco `bandas`. As tabelas usam `CREATE TABLE IF NOT EXISTS` e os dados usam `INSERT IGNORE`, mas as procedures usam `CREATE PROCEDURE` sem remover versões existentes. Se você já importou o script antigo, remova ou renomeie as procedures antigas antes de importar o novo; executar o arquivo novamente pode gerar erros de procedure já existente. Preserve os dados existentes antes de alterar seu banco.
-
-| Tabela | Campos |
+| Campo para HeidiSQL | Valor |
 | --- | --- |
-| `generos` | `idgenero`, `genero` |
-| `bandas` | `idbandas`, `nome`, `integrantes`, `ranking`, `fk_genero` |
-| `usuarios` | `idusuarios`, `nome`, `senha` (hash SHA-256) |
+| Tipo de rede | MariaDB/MySQL (TCP/IP) |
+| Servidor | `mysql-projetoluis.alwaysdata.net` |
+| Porta | `3306` |
+| Banco | `projetoluis_bandas` |
+| Usuário do banco | `projetoluis_root` |
+| Senha do banco | `root1234.` (inclui o ponto final) |
 
-O script inclui as bandas Skank, Metallica, Evanescence e Coldplay e os gêneros Rock, Metal, Pagode, Gospel, Funk, Pop, Sertanejo e teste.
+As credenciais acima são do banco de demonstração. A tabela `usuarios` guarda a conta de login do formulário, `root` / `1234`, com a senha em hash SHA-256.
 
-| Procedure incluída | Função |
-| --- | --- |
-| `sp_insereBanda(nome, integrantes, ranking, genero)` | Cadastra uma banda. |
-| `sp_listaBandas()` | Retorna `idbandas`, `nome`, `integrantes`, `ranking` e `genero`. |
-| `sp_listaGeneros()` | Lista os gêneros musicais. |
-| `sp_removeBanda(idbanda)` | Exclui a banda pelo identificador. |
-| `sp_alteraBanda(idbanda, nome, integrantes, ranking, genero)` | Atualiza os dados da banda. |
-| `sp_insereGenero(nome)` | Cadastra um gênero musical. |
-| `sp_consultaLogin(usuario, senha)` | Consulta o usuário e o hash da senha para autenticação. |
+O [script SQL completo](https://github.com/luisferreiira/Atividades-Visuais/blob/c237acab6115596c207cbf8a69265c7c2e1d79c3/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql) contém as tabelas `bandas`, `generos` e `usuarios`, dados de demonstração e as nove procedures. O banco online pode ser usado diretamente para avaliar o projeto. Para reproduzir o esquema em outra instância MariaDB, crie um banco vazio e ajuste `CREATE DATABASE` e `USE` para o nome permitido pelo provedor antes de importar. O script exportado usa collations do MariaDB e do MySQL. Use `utf8mb4_unicode_ci` nas tabelas `utf8mb4` se a instância de destino rejeitar a collation do script.
 
-**Login de demonstração da aplicação**, disponível em uma importação nova:
+## Implementação por semana
 
-- Usuário: `root`
-- Senha: `1234`
+Os links apontam para arquivos em commits fixos. [`ff270c2`](https://github.com/luisferreiira/Atividades-Visuais/commit/ff270c22aa4da67755cc559b49374f0512328427) foi o primeiro commit que colocou o código da pasta diretamente no repositório principal, em **1º de novembro de 2026**. [`4b1c9e0`](https://github.com/luisferreiira/Atividades-Visuais/commit/4b1c9e0c815f52b60601c81378309cb724f92994) acrescentou a versão documentada do SQL e o login de demonstração no mesmo dia. [`c237aca`](https://github.com/luisferreiira/Atividades-Visuais/commit/c237acab6115596c207cbf8a69265c7c2e1d79c3) registra a hospedagem online, a conclusão do CRUD de gêneros e os ajustes dos formulários.
 
-O banco armazena o hash SHA-256 da senha. Essas credenciais são públicas e destinadas à demonstração acadêmica. Esse usuário pertence à tabela `usuarios` da aplicação; as credenciais de conexão com o servidor MySQL são configuradas separadamente em `Connection.cs`.
+### Semana 12 - EaD - Iniciando o Projeto Final C# Windows Forms
 
-### 2. Configurar a conexão
+| Aula | Arquivo e função | Commit |
+| --- | --- | --- |
+| 1. Apresentação do projeto Windows Forms C# | [`SistemaCadastro.sln`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro.sln) abre a solução. [`Program.cs:15`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/Program.cs#L15) (`Main`) inicia o aplicativo. | [`ff270c2`](https://github.com/luisferreiira/Atividades-Visuais/commit/ff270c22aa4da67755cc559b49374f0512328427) |
+| 2. Clone Modelo e Criação do Banco | A solução está na pasta `SistemaCadastroModelo`. A versão inicial documentada do SQL [cria o banco](https://github.com/luisferreiira/Atividades-Visuais/blob/4b1c9e0c815f52b60601c81378309cb724f92994/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql#L19), [cria a tabela de bandas](https://github.com/luisferreiira/Atividades-Visuais/blob/4b1c9e0c815f52b60601c81378309cb724f92994/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql#L23) e [cria a tabela de gêneros](https://github.com/luisferreiira/Atividades-Visuais/blob/4b1c9e0c815f52b60601c81378309cb724f92994/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql#L42). | [`ff270c2`](https://github.com/luisferreiira/Atividades-Visuais/commit/ff270c22aa4da67755cc559b49374f0512328427) (solução), [`4b1c9e0`](https://github.com/luisferreiira/Atividades-Visuais/commit/4b1c9e0c815f52b60601c81378309cb724f92994) (SQL) |
+| 3. Conectando com banco de dados Inserindo uma registro | [`Sistema.cs:157`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/Sistema.cs#L157) (`BtnConfirmaCadastro_Click`) lê o formulário e chama [`Connection.cs:30`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/Connection.cs#L30) (`insereBanda`), que executa [`sp_insereBanda`](https://github.com/luisferreiira/Atividades-Visuais/blob/4b1c9e0c815f52b60601c81378309cb724f92994/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql#L91). | [`ff270c2`](https://github.com/luisferreiira/Atividades-Visuais/commit/ff270c22aa4da67755cc559b49374f0512328427) (C#), [`4b1c9e0`](https://github.com/luisferreiira/Atividades-Visuais/commit/4b1c9e0c815f52b60601c81378309cb724f92994) (SQL) |
 
-Abra `SistemaCadastro/Connection.cs` e ajuste as constantes conforme seu MySQL:
+### Semana 13 - EaD - Projeto Final Parte 2
 
-```csharp
-public const string SERVER = "localhost";
-public const int PORT = 3307; // use a porta do seu servidor, por exemplo 3306
-public const string DATABASE = "bandas";
-public const string USER = "seu_usuario";
-public const string PASSWORD = "sua_senha";
-```
+Os três itens abaixo já aparecem no commit de **1º de novembro**, antes do prazo de **11 de novembro** da Atividade 29. Os links da tabela mostram o código daquela data.
 
-A classe `Connection` monta a conexão a partir dessas constantes. Alterar somente o `App.config` não altera a conexão utilizada atualmente.
+| Aula | Arquivo e função | Commit |
+| --- | --- | --- |
+| 4. Listagem registro do banco no combobox | [`Sistema.cs:56`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/Sistema.cs#L56) (`listarCBGeneros`) carrega os gêneros e vincula nome e ID ao ComboBox, com os dados de [`sp_listaGeneros`](https://github.com/luisferreiira/Atividades-Visuais/blob/4b1c9e0c815f52b60601c81378309cb724f92994/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql#L135). | [`ff270c2`](https://github.com/luisferreiira/Atividades-Visuais/commit/ff270c22aa4da67755cc559b49374f0512328427) (C#), [`4b1c9e0`](https://github.com/luisferreiira/Atividades-Visuais/commit/4b1c9e0c815f52b60601c81378309cb724f92994) (SQL) |
+| 5. Listagem e filtro de dados no grid | [`Sistema.cs:69`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/Sistema.cs#L69) (`listarGridBandas`) carrega o grid com [`sp_listaBandas`](https://github.com/luisferreiira/Atividades-Visuais/blob/4b1c9e0c815f52b60601c81378309cb724f92994/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql#L119). [`Sistema.cs:77`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/Sistema.cs#L77) (`txtBusca_TextChanged`) filtra pelo início do nome. | [`ff270c2`](https://github.com/luisferreiira/Atividades-Visuais/commit/ff270c22aa4da67755cc559b49374f0512328427) (C#), [`4b1c9e0`](https://github.com/luisferreiira/Atividades-Visuais/commit/4b1c9e0c815f52b60601c81378309cb724f92994) (SQL) |
+| 6. Removendo um registro | [`Sistema.cs:84`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/Sistema.cs#L84) (`btnRemoveBanda_Click`) pega o ID selecionado, pede confirmação e atualiza o grid após chamar [`sp_removeBanda`](https://github.com/luisferreiira/Atividades-Visuais/blob/4b1c9e0c815f52b60601c81378309cb724f92994/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql#L143) através de `Connection.deletaBanda`. | [`ff270c2`](https://github.com/luisferreiira/Atividades-Visuais/commit/ff270c22aa4da67755cc559b49374f0512328427) (C#), [`4b1c9e0`](https://github.com/luisferreiira/Atividades-Visuais/commit/4b1c9e0c815f52b60601c81378309cb724f92994) (SQL) |
 
-### 3. Abrir e executar
+### Semana 14 - EaD - Terceira parte do Projeto
 
-1. Abra `SistemaCadastro.sln` no Visual Studio.
-2. Restaure os pacotes NuGet da solução.
-3. Importe o script SQL e ajuste a conexão com o MySQL conforme as etapas anteriores.
-4. Compile e pressione **F5** para executar.
-5. Entre com o usuário de demonstração `root` e a senha `1234`, ou com outro usuário cadastrado no seu banco.
+| Aula ou requisito | Arquivo e função | Commit |
+| --- | --- | --- |
+| Hospedagem do banco na nuvem | [`Connection.cs:14`](https://github.com/luisferreiira/Atividades-Visuais/blob/c237acab6115596c207cbf8a69265c7c2e1d79c3/SistemaCadastroModelo/SistemaCadastro/Connection.cs#L14) configura o servidor remoto do Alwaysdata. [O script SQL](https://github.com/luisferreiira/Atividades-Visuais/blob/c237acab6115596c207cbf8a69265c7c2e1d79c3/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql#L20) contém o esquema exportado para `projetoluis_bandas`. | [`c237aca`](https://github.com/luisferreiira/Atividades-Visuais/commit/c237acab6115596c207cbf8a69265c7c2e1d79c3) |
+| 7. Alterando um registro | [`Sistema.cs:107`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/Sistema.cs#L107) (`btnAlterar_Click`) carrega a banda selecionada. [`Sistema.cs:123`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/Sistema.cs#L123) (`btnConfirmaAlteracao_Click`) grava a alteração através de `Connection.alteraBanda` e [`sp_alteraBanda`](https://github.com/luisferreiira/Atividades-Visuais/blob/4b1c9e0c815f52b60601c81378309cb724f92994/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql#L61). A [versão atual do botão de confirmação](https://github.com/luisferreiira/Atividades-Visuais/blob/c237acab6115596c207cbf8a69265c7c2e1d79c3/SistemaCadastroModelo/SistemaCadastro/Sistema.cs#L123) limpa a edição e volta à aba **Buscar** após salvar. | [`ff270c2`](https://github.com/luisferreiira/Atividades-Visuais/commit/ff270c22aa4da67755cc559b49374f0512328427) (C# inicial), [`4b1c9e0`](https://github.com/luisferreiira/Atividades-Visuais/commit/4b1c9e0c815f52b60601c81378309cb724f92994) (SQL), [`c237aca`](https://github.com/luisferreiira/Atividades-Visuais/commit/c237acab6115596c207cbf8a69265c7c2e1d79c3) (ajuste) |
+| 8. Cadastro de Generos Criando novo Formulário | O cadastro inicial já estava em [`FormAddGenero.cs:52`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/FormAddGenero.cs#L52) (`BtnCadastrarGenero_Click`). O CRUD foi concluído com [`listarGridGeneros`](https://github.com/luisferreiira/Atividades-Visuais/blob/c237acab6115596c207cbf8a69265c7c2e1d79c3/SistemaCadastroModelo/SistemaCadastro/FormAddGenero.cs#L26), [`txtBusca_TextChanged`](https://github.com/luisferreiira/Atividades-Visuais/blob/c237acab6115596c207cbf8a69265c7c2e1d79c3/SistemaCadastroModelo/SistemaCadastro/FormAddGenero.cs#L41), [`btnConfirmaAlteracao_Click`](https://github.com/luisferreiira/Atividades-Visuais/blob/c237acab6115596c207cbf8a69265c7c2e1d79c3/SistemaCadastroModelo/SistemaCadastro/FormAddGenero.cs#L87) e [`btnRemoveGenero_Click`](https://github.com/luisferreiira/Atividades-Visuais/blob/c237acab6115596c207cbf8a69265c7c2e1d79c3/SistemaCadastroModelo/SistemaCadastro/FormAddGenero.cs#L111), além de [`sp_alteraGenero`](https://github.com/luisferreiira/Atividades-Visuais/blob/c237acab6115596c207cbf8a69265c7c2e1d79c3/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql#L87) e [`sp_removeGenero`](https://github.com/luisferreiira/Atividades-Visuais/blob/c237acab6115596c207cbf8a69265c7c2e1d79c3/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql#L173). | [`ff270c2`](https://github.com/luisferreiira/Atividades-Visuais/commit/ff270c22aa4da67755cc559b49374f0512328427) (cadastro inicial), [`c237aca`](https://github.com/luisferreiira/Atividades-Visuais/commit/c237acab6115596c207cbf8a69265c7c2e1d79c3) (CRUD completo) |
+| 9. Formulário de login Windows Forms C# - User e Senha estáticos | [`Program.cs:15`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/Program.cs#L15) inicia o `FormLogin`. [`FormLogin.cs:30`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/FormLogin.cs#L30) (`btnEntrar_Click`) lê os campos e encaminha a validação ao banco. A conta de demonstração está no [registro inicial de `usuarios`](https://github.com/luisferreiira/Atividades-Visuais/blob/4b1c9e0c815f52b60601c81378309cb724f92994/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql#L158). | [`ff270c2`](https://github.com/luisferreiira/Atividades-Visuais/commit/ff270c22aa4da67755cc559b49374f0512328427) (formulário), [`4b1c9e0`](https://github.com/luisferreiira/Atividades-Visuais/commit/4b1c9e0c815f52b60601c81378309cb724f92994) (conta de demonstração) |
+| 10. Formulário de Login Windows Forms C# - Acesso banco de dados MySQL | [`Connection.cs:169`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/Connection.cs#L169) (`verificaLogin`) usa [`Biblioteca.makeHash`](https://github.com/luisferreiira/Atividades-Visuais/blob/ff270c22aa4da67755cc559b49374f0512328427/SistemaCadastroModelo/SistemaCadastro/Biblioteca.cs#L12) para gerar o SHA-256 e chama [`sp_consultaLogin`](https://github.com/luisferreiira/Atividades-Visuais/blob/4b1c9e0c815f52b60601c81378309cb724f92994/SistemaCadastroModelo/sql_sistema_cadastro_bandas.sql#L80). | [`ff270c2`](https://github.com/luisferreiira/Atividades-Visuais/commit/ff270c22aa4da67755cc559b49374f0512328427) (C#), [`4b1c9e0`](https://github.com/luisferreiira/Atividades-Visuais/commit/4b1c9e0c815f52b60601c81378309cb724f92994) (SQL) |
 
-## Como usar
+Na versão atual, [`bntAddGenero_Click`](https://github.com/luisferreiira/Atividades-Visuais/blob/c237acab6115596c207cbf8a69265c7c2e1d79c3/SistemaCadastroModelo/SistemaCadastro/Sistema.cs#L150) mantém o formulário principal aberto ao fechar a janela de gêneros e atualiza os dados. [`BtnConfirmaCadastro_Click`](https://github.com/luisferreiira/Atividades-Visuais/blob/c237acab6115596c207cbf8a69265c7c2e1d79c3/SistemaCadastroModelo/SistemaCadastro/Sistema.cs#L176) exibe a confirmação de cadastro de banda.
 
-1. Faça login para abrir a tela principal.
-2. Na aba de cadastro, preencha nome, integrantes, ranking e gênero e confirme o cadastro.
-3. Use o botão de adicionar gênero para abrir o formulário de gêneros, se necessário.
-4. Na aba de busca, digite o início do nome para filtrar as bandas.
-5. Selecione uma banda na tabela para alterar seus dados ou excluí-la com confirmação.
+## Como testar no formulário
 
-Os campos de integrantes e ranking são convertidos para números inteiros pelo código. Preencha-os com valores inteiros válidos.
-
-## Estrutura do projeto
-
-```text
-SistemaCadastroModelo/
-├── README.md
-├── sql_sistema_cadastro_bandas.sql
-├── SistemaCadastro.sln
-└── SistemaCadastro/
-    ├── SistemaCadastro.csproj
-    ├── Program.cs                 # Inicializa a tela de login
-    ├── FormLogin.cs               # Entrada no sistema
-    ├── Sistema.cs                 # Cadastro, busca, alteração e exclusão
-    ├── FormAddGenero.cs           # Cadastro de gêneros
-    ├── Connection.cs              # Conexão e chamadas às procedures
-    ├── Biblioteca.cs              # Geração do hash SHA-256
-    ├── Banda.cs                   # Modelo de banda
-    ├── App.config
-    ├── packages.config
-    ├── Properties/
-    └── Resources/
-```
-
-Os formulários também possuem arquivos `.Designer.cs` e `.resx` com a definição visual e os recursos da interface.
-
-## Finalidade
-
-Projeto acadêmico desenvolvido para fins educacionais no curso de Linguagem I.
+1. Entre com o login de demonstração.
+2. Cadastre uma banda informando nome, integrantes, ranking e gênero.
+3. Na aba **Buscar**, filtre pelo início do nome, selecione a banda e teste a alteração e a exclusão com um registro de demonstração criado por você.
+4. Abra a janela de gêneros. Cadastre um gênero, localize-o na aba **Buscar**, altere o nome e exclua-o se ele estiver sem bandas vinculadas. Ao fechar a janela, confira a atualização dos ComboBoxes.
